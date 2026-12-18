@@ -4,7 +4,7 @@ import { useFilterStore } from "@/lib/useFilterStore";
 
 const rupees = new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 2 });
 
-export default function ProductList({ products }) {
+export default function ProductList({ products, onDelete }) {
   const { search, category, sort } = useFilterStore();
 
   const visible = useMemo(() => {
@@ -30,7 +30,12 @@ export default function ProductList({ products }) {
             <h3 className="font-semibold text-stone-900">{p.name}</h3>
             <p className="mt-1 text-sm text-stone-600">{p.category}</p>
           </div>
-          <p className="shrink-0 font-semibold text-teal-900">{rupees.format(p.price)}</p>
+          <div className="flex shrink-0 flex-col items-end gap-2">
+            <p className="font-semibold text-teal-900">{rupees.format(p.price)}</p>
+            <button onClick={() => onDelete(p.id)} className="text-sm text-red-700 hover:underline" aria-label={`Delete ${p.name}`}>
+              Delete
+            </button>
+          </div>
         </li>
       ))}
     </ul>

@@ -20,6 +20,12 @@ export default function Home() {
       .finally(() => setLoading(false));
   }, []);
 
+  async function handleDelete(id) {
+    const res = await fetch(`/api/products/${id}`, { method: "DELETE" });
+    if (res.ok) setProducts((prev) => prev.filter((p) => p.id !== id));
+    else setError((await res.json()).error || "Could not delete the product.");
+  }
+
   const categories = useMemo(() => [...new Set(products.map((p) => p.category))].sort(), [products]);
 
   return (
@@ -39,7 +45,7 @@ export default function Home() {
         <FilterBar categories={categories} />
         {loading && <p className="py-10 text-center text-stone-600">Loading products…</p>}
         {error && <p role="alert" className="rounded-md bg-red-50 p-3 text-red-800">{error}</p>}
-        {!loading && !error && <ProductList products={products} />}
+        {!loading && !error && <ProductList products={products} onDelete={handleDelete} />}
       </section>
     </main>
   );
