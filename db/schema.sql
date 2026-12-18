@@ -1,12 +1,20 @@
--- PostgreSQL schema + seed data for the Mini Product Listing
-CREATE TABLE IF NOT EXISTS products (
-  id         SERIAL PRIMARY KEY,
-  name       VARCHAR(100) NOT NULL,
-  category   VARCHAR(50)  NOT NULL,
-  price      NUMERIC(10,2) NOT NULL CHECK (price >= 0),
-  created_at TIMESTAMP    NOT NULL DEFAULT NOW()
-);
+-- SQL Server schema + seed data for the Mini Product Listing
+IF DB_ID('product_listing') IS NULL CREATE DATABASE product_listing;
+GO
+USE product_listing;
+GO
 
+IF OBJECT_ID('dbo.products', 'U') IS NULL
+CREATE TABLE products (
+  id         INT IDENTITY(1,1) PRIMARY KEY,
+  name       VARCHAR(100)  NOT NULL,
+  category   VARCHAR(50)   NOT NULL,
+  price      DECIMAL(10,2) NOT NULL CHECK (price >= 0),
+  created_at DATETIME2     NOT NULL DEFAULT SYSDATETIME()
+);
+GO
+
+IF NOT EXISTS (SELECT 1 FROM products)
 INSERT INTO products (name, category, price) VALUES
 ('Wireless Mouse',      'Accessories', 799.00),
 ('Mechanical Keyboard', 'Accessories', 3499.00),
@@ -20,3 +28,4 @@ INSERT INTO products (name, category, price) VALUES
 ('Standing Desk',       'Furniture',   18499.00),
 ('Noise Cancelling Headphones', 'Audio', 7999.00),
 ('Bluetooth Speaker',   'Audio',       2999.00);
+GO
