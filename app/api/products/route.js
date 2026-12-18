@@ -1,15 +1,18 @@
 import { NextResponse } from "next/server";
 import { pool } from "@/lib/db";
 
+// node-postgres returns NUMERIC as a string, so convert it to a number.
+const toProduct = (row) => ({ ...row, price: Number(row.price) });
+
 export const dynamic = "force-dynamic";
 
 // GET /api/products -> all products as JSON
 export async function GET() {
   try {
     const { rows } = await pool.query(
-      "SELECT id, name, category, price::float8 AS price, created_at FROM products ORDER BY id DESC"
+      "SELECT id, name, category, price, created_at FROM products ORDER BY id DESC"
     );
-    return NextResponse.json(rows);
+    return NextResponse.json(rows.map(toProduct));
   } catch (err) {
     console.error(err);
     return NextResponse.json({ error: "Could not load products." }, { status: 500 });
@@ -41,10 +44,10 @@ export async function POST(request) {
 
   try {
     const { rows } = await pool.query(
-      "INSERT INTO products (name, category, price) VALUES ($1, $2, $3) RETURNING id, name, category, price::float8 AS price, created_at",
+      "INSERT INTO products (name, category, price) VALUES ($1, $2, $3) RETURNING id, name, category, price, created_at",
       [name, category, price]
     );
-    return NextResponse.json(rows[0], { status: 201 });
+    return NextResponse.json(toProduct(rows[0]), { status: 201 });
   } catch (err) {
     console.error(err);
     return NextResponse.json({ error: "Could not save the product." }, { status: 500 });
