@@ -1,20 +1,20 @@
 # Mini Product Listing (Next.js Practical Test)
 
-A small full-stack app: product listing, add form, search + category filter, backed by PostgreSQL.
+A small full-stack app: product listing, add form, search + category filter, backed by SQL Server.
 
-**Stack:** Next.js 14 (App Router, JavaScript), Tailwind CSS, Zustand, PostgreSQL (`pg`).
+**Stack:** Next.js 14 (App Router, JavaScript), Tailwind CSS, Zustand, SQL Server (`mssql`).
 
 ## How to run
 
 1. Install dependencies: `npm install`
-2. Create a PostgreSQL database: `createdb product_listing`
-3. Create the table and seed 12 rows: `psql -d product_listing -f db/schema.sql`
-4. Copy `.env.example` to `.env.local` and set `DATABASE_URL` for your machine.
+2. Open `db/schema.sql` in SSMS (or Azure Data Studio) and run it. It creates the `product_listing` database, the `products` table and 12 seed rows.
+3. Make sure SQL Server accepts SQL logins (mixed mode) and TCP/IP is enabled.
+4. Copy `.env.example` to `.env.local` and fill in `DB_USER` / `DB_PASSWORD` (set `DB_INSTANCE=SQLEXPRESS` for Express).
 5. Start the app: `npm run dev` and open http://localhost:3000
 
 ## Database used
 
-PostgreSQL. One table, `products` (`id`, `name`, `category`, `price`, `created_at`), defined in `db/schema.sql`.
+SQL Server. One table, `products` (`id`, `name`, `category`, `price`, `created_at`), defined in `db/schema.sql`.
 
 ## API
 
@@ -44,4 +44,4 @@ No automated tests (not required). Favourites list not built.
 - Share validation between the form and the API, and show per-field errors.
 - Add an edit-product feature and confirm before delete.
 - Add automated tests for the API routes.
-- Use migrations (for example node-pg-migrate) instead of a single SQL script.
+- Use migrations (for example a migration tool) instead of a single SQL script.
