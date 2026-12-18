@@ -5,16 +5,19 @@ import { useFilterStore } from "@/lib/useFilterStore";
 const rupees = new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 2 });
 
 export default function ProductList({ products }) {
-  const { search, category } = useFilterStore();
+  const { search, category, sort } = useFilterStore();
 
   const visible = useMemo(() => {
     const q = search.trim().toLowerCase();
-    return products.filter(
+    const filtered = products.filter(
       (p) =>
         (category === "All" || p.category === category) &&
         (!q || p.name.toLowerCase().includes(q))
     );
-  }, [products, search, category]);
+    if (sort === "price-asc") filtered.sort((a, b) => a.price - b.price);
+    if (sort === "price-desc") filtered.sort((a, b) => b.price - a.price);
+    return filtered;
+  }, [products, search, category, sort]);
 
   if (visible.length === 0)
     return <p className="py-10 text-center text-stone-600">No products match your filters.</p>;
